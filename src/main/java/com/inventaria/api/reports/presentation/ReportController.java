@@ -5,9 +5,14 @@ import com.inventaria.api.reports.domain.ProductDetailRow;
 import com.inventaria.api.reports.domain.ReportService;
 import com.inventaria.api.reports.domain.SaleDetailRow;
 import com.inventaria.api.reports.domain.TotalByCategoryRow;
+import com.inventaria.api.shared.pdf.PdfResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -57,5 +62,31 @@ public class ReportController {
     @Operation(summary = "Unidades vendidas y total por categoría (GROUP BY)")
     public List<TotalByCategoryRow> totalByCategory() {
         return service.findTotalByCategory();
+    }
+
+    @GetMapping("/stock-bajo-por-proveedor/pdf")
+    @Operation(summary = "PDF de productos con stock bajo agrupados por proveedor (lista de pedido)")
+    @ApiResponse(responseCode = "200", description = "Archivo PDF",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    public ResponseEntity<byte[]> lowStockBySupplierPdf() {
+        return PdfResponse.of(service.exportLowStockBySupplierPdf());
+    }
+
+    @GetMapping("/ventas-detalle/pdf")
+    @Operation(summary = "PDF de ventas con detalle; filtro opcional desde/hasta (máx. 5000 filas)")
+    @ApiResponse(responseCode = "200", description = "Archivo PDF",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    public ResponseEntity<byte[]> saleDetailsPdf(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        return PdfResponse.of(service.exportSaleDetailsPdf(desde, hasta));
+    }
+
+    @GetMapping("/total-por-categoria/pdf")
+    @Operation(summary = "PDF con unidades vendidas y total por categoría")
+    @ApiResponse(responseCode = "200", description = "Archivo PDF",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    public ResponseEntity<byte[]> totalByCategoryPdf() {
+        return PdfResponse.of(service.exportTotalByCategoryPdf());
     }
 }

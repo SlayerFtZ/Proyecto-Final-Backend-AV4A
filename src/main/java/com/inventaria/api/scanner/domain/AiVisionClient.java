@@ -5,8 +5,8 @@ import java.util.List;
 public interface AiVisionClient {
 
     /**
-     * Sends an image to the vision model and returns a product suggestion.
-     * Throws AiUnavailableException on any failure.
+     * Envía una imagen al modelo de visión y devuelve una sugerencia de producto.
+     * Lanza AiUnavailableException ante cualquier fallo.
      */
     ProductSuggestionResponse analyze(byte[] image, String contentType, List<String> categories);
 }

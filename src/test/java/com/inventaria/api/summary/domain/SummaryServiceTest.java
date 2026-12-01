@@ -2,17 +2,22 @@ package com.inventaria.api.summary.domain;
 
 import com.inventaria.api.shared.config.IaProperties;
 import com.inventaria.api.shared.error.AiUnavailableException;
+import com.inventaria.api.shared.pdf.PdfFile;
 import com.inventaria.api.shared.security.CurrentUser;
 import com.inventaria.api.summary.infrastructure.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,6 +31,7 @@ class SummaryServiceTest {
     @Mock AlertService alertService;
     @Mock AiTextClient aiTextClient;
     @Mock LocalSummaryGenerator localGenerator;
+    @Mock SummaryPdfRenderer pdfRenderer;
     @Mock IaProperties iaProperties;
     @Mock SummaryIaJpaRepository iaRepository;
     @Mock CurrentUser currentUser;
@@ -86,5 +92,63 @@ class SummaryServiceTest {
         assertEquals("LOCAL", response.origin());
         assertEquals("Resumen local sin IA", response.text());
         verify(aiTextClient, never()).generateText(anyString(), anyString());
+    }
+
+    // ── Exportación a PDF ────────────────────────────────────────────────────
+
+    @Test
+    void exportPdf_textSavedToday_reusesItWithoutCallingAi() {
+        when(iaRepository.findFirstByUserIdOrderByFechaDesc(USER_ID))
+                .thenReturn(Optional.of(savedSummary(LocalDateTime.now(), "Texto guardado hoy")));
+        when(pdfRenderer.render(any())).thenReturn("%PDF-test".getBytes());
+
+        PdfFile file = service.exportPdf();
+
+        assertEquals("resumen-del-dia-" + LocalDate.now() + ".pdf", file.filename());
+        assertEquals("Texto guardado hoy", renderedSummary().text());
+        verify(aiTextClient, never()).generateText(anyString(), anyString());
+        verify(localGenerator, never()).generate(any(), any());
+        verify(iaRepository, never()).save(any());
+    }
+
+    @Test
+    void exportPdf_onlyOldTextSaved_usesLocalGenerator() {
+        when(iaRepository.findFirstByUserIdOrderByFechaDesc(USER_ID))
+                .thenReturn(Optional.of(savedSummary(LocalDateTime.now().minusDays(1), "Texto de ayer")));
+        when(localGenerator.generate(any(), any())).thenReturn("Resumen local");
+        when(pdfRenderer.render(any())).thenReturn("%PDF-test".getBytes());
+
+        service.exportPdf();
+
+        assertEquals("Resumen local", renderedSummary().text());
+        verify(aiTextClient, never()).generateText(anyString(), anyString());
+        verify(iaRepository, never()).save(any());
+    }
+
+    @Test
+    void exportPdf_noSavedText_usesLocalGenerator() {
+        when(iaRepository.findFirstByUserIdOrderByFechaDesc(USER_ID)).thenReturn(Optional.empty());
+        when(localGenerator.generate(any(), any())).thenReturn("Resumen local");
+        when(pdfRenderer.render(any())).thenReturn("%PDF-test".getBytes());
+
+        service.exportPdf();
+
+        assertEquals("Resumen local", renderedSummary().text());
+    }
+
+    // ── métodos auxiliares ────────────────────────────────────────────────────
+
+    private SummaryResponse renderedSummary() {
+        ArgumentCaptor<SummaryResponse> captor = ArgumentCaptor.forClass(SummaryResponse.class);
+        verify(pdfRenderer).render(captor.capture());
+        return captor.getValue();
+    }
+
+    private AiSummaryRecord savedSummary(LocalDateTime fecha, String text) {
+        AiSummaryRecord record = new AiSummaryRecord();
+        record.setUserId(USER_ID);
+        record.setFecha(fecha);
+        record.setText(text);
+        return record;
     }
 }

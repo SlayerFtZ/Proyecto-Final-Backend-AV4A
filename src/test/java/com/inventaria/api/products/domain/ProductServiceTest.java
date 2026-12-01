@@ -60,7 +60,7 @@ class ProductServiceTest {
         lenient().when(mapper.toResponse(any())).thenReturn(mockResponse);
     }
 
-    // ── PERISHABLE ───────────────────────────────────────────────────────────
+    // ── PERECEDERO ───────────────────────────────────────────────────────────
 
     @Test
     void create_perishable_withExpirationDate_savesSuccessfully() {
@@ -80,7 +80,7 @@ class ProductServiceTest {
                 () -> service.create(perishableRequest(null)));
     }
 
-    // ── ELECTRONIC ───────────────────────────────────────────────────────────
+    // ── ELECTRÓNICO ──────────────────────────────────────────────────────────
 
     @Test
     void create_electronic_withWarrantyMonths_savesSuccessfully() {
@@ -98,7 +98,7 @@ class ProductServiceTest {
                 () -> service.create(electronicRequest(null)));
     }
 
-    // ── CLOTHING ─────────────────────────────────────────────────────────────
+    // ── ROPA ─────────────────────────────────────────────────────────────────
 
     @Test
     void create_clothing_withSize_savesSuccessfully() {
@@ -116,7 +116,7 @@ class ProductServiceTest {
                 () -> service.create(clothingRequest(null)));
     }
 
-    // ── helpers ───────────────────────────────────────────────────────────────
+    // ── métodos auxiliares ────────────────────────────────────────────────────
 
     private void applyMapper(ProductType type, java.util.function.Consumer<Product> customizer) {
         doAnswer(inv -> {

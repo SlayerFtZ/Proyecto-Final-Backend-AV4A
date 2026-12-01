@@ -27,8 +27,8 @@ class LocalSummaryGeneratorTest {
 
         assertNotNull(text);
         assertFalse(text.isBlank());
-        assertTrue(text.contains("5"));      // sales count
-        assertTrue(text.contains("250"));    // revenue
+        assertTrue(text.contains("5"));      // cantidad de ventas
+        assertTrue(text.contains("250"));    // ingresos
     }
 
     @Test

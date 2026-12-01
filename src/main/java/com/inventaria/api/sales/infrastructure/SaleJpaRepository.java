@@ -44,7 +44,7 @@ public interface SaleJpaRepository extends JpaRepository<Sale, Integer> {
             """)
     Optional<Sale> findByIdWithItems(@Param("id") Integer id, @Param("userId") Integer userId);
 
-    // ── Paginated queries (lazy loading within @Transactional service) ────────
+    // ── Consultas paginadas (carga lazy dentro del servicio @Transactional) ─────
 
     @Query(value = "SELECT s FROM Sale s WHERE s.userId = :userId ORDER BY s.fecha DESC",
            countQuery = "SELECT COUNT(s) FROM Sale s WHERE s.userId = :userId")

@@ -71,7 +71,7 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.codigo").value("STOCK_INSUFICIENTE"));
     }
 
-    // ── helper ────────────────────────────────────────────────────────────────
+    // ── método auxiliar ───────────────────────────────────────────────────────
 
     private String validProductJson() {
         return """

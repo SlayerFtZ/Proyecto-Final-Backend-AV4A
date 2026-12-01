@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -96,6 +97,8 @@ public class GlobalExceptionHandler {
                 details,
                 request.getRequestURI()
         );
-        return ResponseEntity.status(status).body(error);
+        // Content-Type fijo: si el cliente pide solo Accept: application/pdf (Swagger lo hace en las descargas),
+        // el error igual se responde como JSON en lugar de fallar la negociación de contenido.
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(error);
     }
 }

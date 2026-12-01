@@ -1,0 +1,4 @@
+Open Sans (OpenSans-Regular.ttf, OpenSans-Semibold.ttf)
+Licencia: Apache License, Version 2.0 - http://www.apache.org/licenses/LICENSE-2.0
+Son las mismas fuentes que usa la app móvil (Resources/Fonts) y se incrustan en los PDF
+para que tengan la misma tipografía.

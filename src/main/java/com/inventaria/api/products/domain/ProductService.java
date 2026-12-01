@@ -129,7 +129,7 @@ public class ProductService {
             if (updated == 0) {
                 throw new InsufficientStockException(product.getName(), product.getStock(), Math.abs(delta));
             }
-            // clearAutomatically = true in @Modifying ensures fresh read
+            // clearAutomatically = true en @Modifying garantiza una lectura actualizada
             return productRepository.findById(id).map(mapper::toResponse).orElseThrow();
         }
 
@@ -174,7 +174,7 @@ public class ProductService {
         return new BatchResponse(products.size(), inserted, errors);
     }
 
-    // ── private helpers ───────────────────────────────────────────────────────
+    // ── métodos auxiliares privados ─────────────────────────────────────────────
 
     /** Devuelve el producto solo si pertenece al usuario; si no, 404. */
     private Product getOwned(Integer id, Integer userId) {

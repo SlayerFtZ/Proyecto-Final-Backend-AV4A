@@ -3,7 +3,7 @@ package com.inventaria.api.summary.domain;
 public interface AiTextClient {
 
     /**
-     * Calls the configured AI text model. Throws AiUnavailableException on any failure.
+     * Llama al modelo de texto de IA configurado. Lanza AiUnavailableException ante cualquier fallo.
      */
     String generateText(String systemPrompt, String data);
 }

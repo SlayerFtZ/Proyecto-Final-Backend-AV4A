@@ -82,7 +82,7 @@ public class AiVisionClientImpl implements AiVisionClient {
         }
     }
 
-    // ── parsing helpers ───────────────────────────────────────────────────────
+    // ── métodos auxiliares de parseo ───────────────────────────────────────────
 
     private ProductSuggestionResponse parseResponse(String rawText) {
         try {
@@ -120,7 +120,7 @@ public class AiVisionClientImpl implements AiVisionClient {
         return null;
     }
 
-    // ── private request / response models ────────────────────────────────────
+    // ── modelos privados de petición / respuesta ───────────────────────────
 
     private record VisionRequest(
             String model,

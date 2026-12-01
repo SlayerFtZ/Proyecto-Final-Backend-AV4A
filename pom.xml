@@ -19,6 +19,7 @@
 	<properties>
 		<java.version>21</java.version>
 		<springdoc.version>2.10.1</springdoc.version>
+		<openpdf.version>3.0.7</openpdf.version>
 	</properties>
 
 	<dependencies>
@@ -55,6 +56,12 @@
 			<version>${springdoc.version}</version>
 		</dependency>
 
+		<!-- ── Generación de PDF (paquete org.openpdf, requiere Java 21) ── -->
+		<dependency>
+			<groupId>com.github.librepdf</groupId>
+			<artifactId>openpdf</artifactId>
+			<version>${openpdf.version}</version>
+		</dependency>
 		<!-- ── Utilidades ──────────────────────────────────────── -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>

@@ -1,6 +1,7 @@
 package com.inventaria.api.summary.domain;
 
 import com.inventaria.api.shared.config.IaProperties;
+import com.inventaria.api.shared.pdf.PdfFile;
 import com.inventaria.api.shared.security.CurrentUser;
 import com.inventaria.api.summary.infrastructure.*;
 import org.slf4j.Logger;
@@ -9,8 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,6 +31,7 @@ public class SummaryService {
     private final AlertService alertService;
     private final AiTextClient aiTextClient;
     private final LocalSummaryGenerator localGenerator;
+    private final SummaryPdfRenderer pdfRenderer;
     private final IaProperties iaProperties;
     private final SummaryIaJpaRepository iaRepository;
     private final CurrentUser currentUser;
@@ -36,6 +40,7 @@ public class SummaryService {
                           AlertService alertService,
                           AiTextClient aiTextClient,
                           LocalSummaryGenerator localGenerator,
+                          SummaryPdfRenderer pdfRenderer,
                           IaProperties iaProperties,
                           SummaryIaJpaRepository iaRepository,
                           CurrentUser currentUser) {
@@ -43,6 +48,7 @@ public class SummaryService {
         this.alertService    = alertService;
         this.aiTextClient    = aiTextClient;
         this.localGenerator  = localGenerator;
+        this.pdfRenderer     = pdfRenderer;
         this.iaProperties    = iaProperties;
         this.iaRepository    = iaRepository;
         this.currentUser     = currentUser;
@@ -92,8 +98,25 @@ public class SummaryService {
                 .toList();
     }
 
-    // ── private helpers ───────────────────────────────────────────────────────
+    /**
+     * PDF del resumen del día. No llama a la IA: usa el último texto guardado hoy en ResumenesIA
+     * o, si no hay ninguno, el generador local. Así descargar el PDF no consume cuota de IA.
+     */
+    public PdfFile exportPdf() {
+        Integer userId        = currentUser.getId();
+        DaySummaryData data   = fetchDayData(userId);
+        List<AlertDto> alerts = alertService.generateAlerts(data.lowStockProducts(), data.expiringProducts());
+        String text = findTodayText(userId).orElseGet(() -> localGenerator.generate(data, alerts));
+        SummaryResponse summary = new SummaryResponse(LocalDateTime.now(), null, text, alerts, data);
+        return new PdfFile("resumen-del-dia-" + LocalDate.now() + ".pdf", pdfRenderer.render(summary));
+    }
+    // ── métodos auxiliares privados ─────────────────────────────────────────────
 
+    private Optional<String> findTodayText(Integer userId) {
+        return iaRepository.findFirstByUserIdOrderByFechaDesc(userId)
+                .filter(r -> r.getFecha().toLocalDate().equals(LocalDate.now()))
+                .map(AiSummaryRecord::getText);
+    }
     private DaySummaryData fetchDayData(Integer userId) {
         List<LowStockRow>   lowStock   = queryRepository.findLowStockProducts(userId);
         List<ExpiryRow>     expiring   = queryRepository.findExpiringProducts(userId);

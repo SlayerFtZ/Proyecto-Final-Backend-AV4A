@@ -31,7 +31,7 @@ public interface ProductRepository {
     void deleteById(Integer id);
 
     /**
-     * Atomic stock decrement. Returns the number of rows updated (0 = insufficient stock).
+     * Descuento atómico de stock. Devuelve el número de filas actualizadas (0 = stock insuficiente).
      */
     int decrementStock(Integer productId, int quantity);
 

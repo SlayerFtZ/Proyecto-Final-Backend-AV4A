@@ -53,7 +53,7 @@ public class AiTextClientImpl implements AiTextClient {
         }
     }
 
-    // ── private request / response models ────────────────────────────────────
+    // ── modelos privados de petición / respuesta ───────────────────────────
 
     private record AiRequest(
             String model,

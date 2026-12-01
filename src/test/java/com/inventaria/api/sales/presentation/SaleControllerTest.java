@@ -2,6 +2,8 @@ package com.inventaria.api.sales.presentation;
 
 import com.inventaria.api.sales.domain.SaleService;
 import com.inventaria.api.shared.error.InsufficientStockException;
+import com.inventaria.api.shared.error.ResourceNotFoundException;
+import com.inventaria.api.shared.pdf.PdfFile;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,6 +18,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -60,5 +63,27 @@ class SaleControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.endsWith("/api/ventas/42")))
                 .andExpect(jsonPath("$.id").value(42));
+    }
+
+    @Test
+    void ticket_existingSale_returnsPdfAsAttachment() throws Exception {
+        byte[] pdf = "%PDF-test".getBytes();
+        when(service.exportTicketPdf(42)).thenReturn(new PdfFile("ticket-venta-42.pdf", pdf));
+
+        mvc.perform(get("/api/ventas/42/ticket"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string("Content-Disposition",
+                        org.hamcrest.Matchers.containsString("ticket-venta-42.pdf")))
+                .andExpect(content().bytes(pdf));
+    }
+
+    @Test
+    void ticket_unknownSale_returns404WithApiError() throws Exception {
+        when(service.exportTicketPdf(99)).thenThrow(new ResourceNotFoundException("Venta", 99));
+
+        mvc.perform(get("/api/ventas/99/ticket").accept(MediaType.APPLICATION_PDF))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("NO_ENCONTRADO"));
     }
 }

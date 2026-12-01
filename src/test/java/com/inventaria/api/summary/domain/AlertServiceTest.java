@@ -11,7 +11,7 @@ class AlertServiceTest {
 
     private final AlertService service = new AlertService();
 
-    // ── Stock alerts ─────────────────────────────────────────────────────────
+    // ── Alertas de stock ─────────────────────────────────────────────────────
 
     @Test
     void stockZero_generatesCriticoAlert() {
@@ -33,7 +33,7 @@ class AlertServiceTest {
         assertEquals("STOCK_BAJO", alerts.get(0).type());
     }
 
-    // ── Expiry alerts ─────────────────────────────────────────────────────────
+    // ── Alertas de caducidad ──────────────────────────────────────────────────
 
     @Test
     void expiredProduct_generatesCriticoAlert() {

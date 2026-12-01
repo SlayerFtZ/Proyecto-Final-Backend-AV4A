@@ -1,7 +1,11 @@
 package com.inventaria.api.sales.presentation;
 
 import com.inventaria.api.sales.domain.SaleService;
+import com.inventaria.api.shared.pdf.PdfResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -39,6 +43,14 @@ public class SaleController {
     @Operation(summary = "Obtener venta con detalle y nombres de producto")
     public SaleResponse findById(@PathVariable Integer id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/ticket")
+    @Operation(summary = "Comprobante de la venta en PDF")
+    @ApiResponse(responseCode = "200", description = "Archivo PDF",
+            content = @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    public ResponseEntity<byte[]> ticket(@PathVariable Integer id) {
+        return PdfResponse.of(service.exportTicketPdf(id));
     }
 
     @PostMapping

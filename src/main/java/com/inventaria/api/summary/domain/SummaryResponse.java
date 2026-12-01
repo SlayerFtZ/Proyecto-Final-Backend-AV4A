@@ -5,8 +5,8 @@ import java.util.List;
 
 public record SummaryResponse(
         LocalDateTime generatedAt,
-        String origin,      // "IA" | "LOCAL" | null — omitted in JSON for /datos
-        String text,        // null for /datos — omitted by non_null Jackson config
+        String origin,      // "IA" | "LOCAL" | null — se omite en el JSON de /datos
+        String text,        // null en /datos — se omite por la configuración non_null de Jackson
         List<AlertDto> alerts,
         DaySummaryData data
 ) {}

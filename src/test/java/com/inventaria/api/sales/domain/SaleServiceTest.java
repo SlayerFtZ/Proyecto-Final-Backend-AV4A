@@ -9,6 +9,7 @@ import com.inventaria.api.sales.presentation.SaleRequest;
 import com.inventaria.api.sales.presentation.SaleResponse;
 import com.inventaria.api.shared.error.InsufficientStockException;
 import com.inventaria.api.shared.error.ResourceNotFoundException;
+import com.inventaria.api.shared.pdf.PdfFile;
 import com.inventaria.api.shared.security.CurrentUser;
 import com.inventaria.api.suppliers.domain.Supplier;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ class SaleServiceTest {
 
     @Mock SaleJpaRepository saleRepository;
     @Mock ProductRepository productRepository;
+    @Mock SalePdfRenderer pdfRenderer;
     @Mock CurrentUser currentUser;
 
     @InjectMocks SaleService service;
@@ -46,7 +48,7 @@ class SaleServiceTest {
         when(productRepository.findByIdAndUserId(1, USER_ID))
                 .thenReturn(Optional.of(product));  // snapshot + price (valida propiedad)
         when(productRepository.findById(1))
-                .thenReturn(Optional.of(product));  // re-fetch after cache clear
+                .thenReturn(Optional.of(product));  // nueva consulta tras limpiar la caché
         when(productRepository.decrementStock(1, 2)).thenReturn(1);
 
         Sale mockSale = mock(Sale.class);
@@ -101,7 +103,33 @@ class SaleServiceTest {
         verify(saleRepository, never()).save(any());
     }
 
-    // ── helper ────────────────────────────────────────────────────────────────
+    @Test
+    void exportTicketPdf_ownSale_returnsRenderedPdf() {
+        Sale sale = new Sale();
+        sale.setUserId(USER_ID);
+        sale.setFecha(LocalDateTime.now());
+        sale.setTotal(new BigDecimal("10.00"));
+        when(currentUser.getId()).thenReturn(USER_ID);
+        when(saleRepository.findByIdWithItems(5, USER_ID)).thenReturn(Optional.of(sale));
+        when(pdfRenderer.render(any(SaleResponse.class))).thenReturn("%PDF-test".getBytes());
+
+        PdfFile file = service.exportTicketPdf(5);
+
+        assertEquals("ticket-venta-5.pdf", file.filename());
+        assertArrayEquals("%PDF-test".getBytes(), file.content());
+    }
+
+    @Test
+    void exportTicketPdf_saleOfAnotherUser_throwsNotFound() {
+        // La venta 5 existe, pero no es del usuario: findByIdWithItems no la encuentra.
+        when(currentUser.getId()).thenReturn(USER_ID);
+        when(saleRepository.findByIdWithItems(5, USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.exportTicketPdf(5));
+        verify(pdfRenderer, never()).render(any());
+    }
+
+    // ── método auxiliar ───────────────────────────────────────────────────────
 
     private Product buildProduct(int id, String name, int stock, BigDecimal price) {
         Category category = new Category();

@@ -53,7 +53,7 @@ public class VisionService {
         );
     }
 
-    // ── private helpers ───────────────────────────────────────────────────────
+    // ── métodos auxiliares privados ─────────────────────────────────────────────
 
     private byte[] validateAndRead(MultipartFile file) {
         if (file == null || file.isEmpty()) {
